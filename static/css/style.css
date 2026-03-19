@@ -1,0 +1,604 @@
+/* ===================================================== */
+/* ======================= GLOBAL ====================== */
+/* ===================================================== */
+
+:root {
+    --orange: #ff9800;
+    --orange-dark: #e68900;
+
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #2f2f2f;
+
+    --shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+body {
+    background-color: var(--bg);
+    font-family: Roboto, Arial, sans-serif;
+    background-color: #faf8f2;
+    color: var(--text);
+    margin: 0;
+    padding: 15px;
+}
+
+
+/* ===================================================== */
+/* ===================== CONTENEURS ==================== */
+/* ===================================================== */
+
+.content-wrapper {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+}
+
+
+/* ===================================================== */
+/* ======================= FILTRES ===================== */
+/* ===================================================== */
+
+.filter-card {
+    background: linear-gradient(145deg, #ffffff, #fff6eb);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 25px;
+}
+
+.filter-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+    align-items: end;
+}
+
+/* Groupe champ */
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.filter-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #666;
+}
+
+/* Inputs & selects */
+.filter-group input,
+.filter-group select {
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-group input:focus,
+.filter-group select:focus {
+    outline: none;
+    border-color: var(--orange);
+    box-shadow: 0 0 0 2px rgba(255,152,0,0.15);
+}
+
+/* Boutons */
+.filter-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.btn-apply {
+    background: var(--orange);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-apply:hover {
+    background: var(--orange-dark);
+    transform: translateY(-1px);
+}
+
+.btn-reset {
+    background: #eeeeee;
+    color: #444;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-reset:hover {
+    background: #dddddd;
+}
+
+
+/* ===================================================== */
+/* ================= BARRE DE TÉLÉCHARGEMENT ============ */
+/* ===================================================== */
+
+.download-bar {
+    margin: 18px 0 25px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+
+/* ===================================================== */
+/* ======================= BOUTONS ===================== */
+/* ===================================================== */
+
+.btn_csv,
+.btn_excel {
+    background: var(--orange);
+    color: #ffffff !important;
+    border-radius: 25px !important;
+    padding: 7px 18px !important;
+    margin-right: 10px !important;
+    border: none !important;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn_csv:hover,
+.btn_excel:hover {
+    background: var(--orange-dark);
+    transform: translateY(-1px);
+}
+
+/* ===================================================== */
+/* =================== RECHERCHE / LISTE ================= */ 
+/* ===================================================== */
+
+/* CONTENEUR LENGTH ET FILTER */
+.dataTables_length,
+.dataTables_filter {
+    display: flex !important;
+    align-items: center !important;  /* centre verticalement */
+    gap: 6px !important;             /* espace entre label et input/select */
+    margin-bottom: 15px !important;  /* espace sous la ligne */
+}
+
+/* LABELS */
+.dataTables_length label,
+.dataTables_filter label {
+    font-weight: 600 !important;
+    color: #333 !important;
+    margin: 0 !important;            /* supprime marges décalantes */
+}
+
+/* SELECT LENGTH */
+.dataTables_length select {
+    padding: 6px 10px !important;
+    border-radius: 8px !important;
+    border: 1px solid #ccc !important;
+    cursor: pointer !important;
+}
+
+/* INPUT FILTER */
+.dataTables_filter input {
+    padding: 7px 12px !important;
+    border-radius: 10px !important;
+    border: 1px solid #ccc !important;
+    outline: none !important;
+}
+
+/* FOCUS INPUT */
+.dataTables_filter input:focus {
+    border-color: var(--orange) !important;
+}
+
+
+
+
+
+/* ===================================================== */
+/* ======================= TABLEAUX ==================== */
+/* ===================================================== */
+
+.table_style {
+    margin: 0 auto !important;           /* centre horizontalement */
+    padding: 0 20px !important;          /* espace sur les côtés */
+    box-sizing: border-box !important;
+    position: relative;
+}
+ 
+.table_style table {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    border-radius: 10px !important;
+    padding-bottom: 18px;
+    overflow: hidden !important;
+    width: 100% !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+    margin-bottom: 30px !important;
+    position: relative
+}
+
+/* Centrer les titres */
+table.dataTable thead th {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+/* Centrer les valeurs */
+table.dataTable tbody td {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+ 
+/* Arrondir les cellules du thead */
+.table_style table thead th:first-child {
+    border-top-left-radius: 10px !important;
+}
+.table_style table thead th:last-child {
+    border-top-right-radius: 10px !important;
+}
+ 
+/* Arrondir les cellules du tbody */
+.table_style table tbody tr:last-child td:first-child {
+    border-bottom-left-radius: 10px !important;
+}
+.table_style table tbody tr:last-child td:last-child {
+    border-bottom-right-radius: 10px !important;
+}
+ 
+.table_style table tbody tr:hover {
+    background-color: #fff8f0 !important;
+}
+ 
+.table_style table::after {
+    content: "";
+    display: block;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%; /* prend toute la largeur du tableau */
+    height: 18px;
+    background-color: #ff8c00;
+    border-radius: 0 0 10px 10px;
+}
+ 
+ 
+ 
+/* liste choix taille tableau */
+.emplacement {
+    display: flex;
+    justify-content: flex-end; /* pousse tout à droite */
+    align-items: center;
+    gap: 10px;                 /* espace entre Afficher et Rechercher */
+    padding: 0 0 !important;   /* pas d’espace supplémentaire autour pour que search et select restent collés */
+}
+ 
+/* enlever marges par défaut */
+.emplacement .dataTables_filter,
+.emplacement .dataTables_length {
+    margin: 0;
+}
+ 
+.dataTable_wrapper {
+    position: relative !important;
+    overflow: hidden !important ; /* indispensable pour coller le bloc */
+}
+ 
+/* Bloc orange de fermeture en bas */
+.dataTable_wrapper::after {
+    content: "" !important;
+    display: block !important;
+    height: 18px !important;
+    background-color: #ff8c00 !important; /* même orange que tes boutons */
+    border-radius: 0 0 10px 10px !important;
+}
+
+.sorting {
+    background-color: orange !important;
+    color: white !important;
+}
+
+
+
+/* ===================================================== */
+/* ====================== PAGINATION =================== */
+/* ===================================================== */
+
+.dataTables_paginate .paginate_button {
+    border-radius: 10px !important;
+    margin: 2px;
+}
+
+.dataTables_paginate .paginate_button.current {
+    background: var(--orange) !important;
+    color: #ffffff !important;
+}
+
+/* ===================================================== */
+/* ======================== HEADER ===================== */
+/* ===================================================== */
+
+.main-header {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 25px;
+}
+
+.header-top {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.logo {
+    width: 80px;
+    height: auto;
+    flex-shrink: 0;
+}
+
+.main-title {
+    font-size: 26px;
+    font-weight: 500;
+    margin: 0;
+}
+
+.subtitle {
+    font-weight: 300;
+    color: #666666;
+}
+
+
+/* ============================= */
+/* NAVIGATION — CARTES SCROLL    */
+/* ============================= */
+
+.nav-cards {
+    display: flex;
+    gap: 14px;
+
+    overflow-x: auto;     /* scroll horizontal */
+    overflow-y: hidden;
+
+    white-space: nowrap;
+    flex-wrap: nowrap;
+
+    margin-bottom: 20px;
+}
+
+
+/* ============================= */
+/* CARTE DE NAVIGATION           */
+/* ============================= */
+
+.nav-card {
+    min-width: 180px;
+    max-width: 220px;
+    flex-shrink: 0;
+
+    background: #ffffff;
+    margin: 15px 0;
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+    font-weight: 600;
+    text-decoration: none;
+    color: #333333;
+    box-shadow: var(--shadow);
+    transition: all 0.25s ease;
+    border-top: 5px solid var(--orange);
+}
+
+.nav-card:hover {
+    transform: translateY(-4px);
+}
+
+.nav-card.active {
+    background: #fff3e0;
+    border-top-color: var(--orange-dark);
+}
+
+
+
+
+/* ===================================================== */
+/* ======================== SOUS-MENU ================== */
+/* ===================================================== */
+
+.submenu {
+    background: #f7f7f7;
+    border-radius: 12px;
+    padding: 8px 12px;
+}
+
+.submenu a {
+    text-decoration: none;
+    margin-right: 10px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    color: #444444;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.submenu a.active {
+    background-color: orange;
+    color: #ffffff;
+}
+
+/* ===================================================== */
+/* =============== DASHBOARD / KPI ==================== */
+/* ===================================================== */
+
+.dashboard_container {
+    margin-top: 10px;
+}
+
+.dashboard-title {
+    font-size: 22px;
+    font-weight: 500;
+    margin: 20px 0;
+    color: #333;
+}
+
+/* Grille responsive */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 22.2px;
+}
+
+/* Card KPI */
+.stat-card {
+    background: linear-gradient(145deg, #ffffff, #fff6eb);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Accent orange en haut */
+.stat-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 6px;
+    width: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--orange-dark));
+}
+
+/* Effet hover */
+.stat-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.15);
+}
+
+/* Titre */
+.stat-header h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 10px 0 15px 0;
+    color: #444;
+}
+
+/* Valeur principale */
+.stat-value {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--orange);
+    margin-bottom: 10px;
+}
+
+/* Description */
+.stat-description {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.4;
+}
+
+/* ===================================================== */
+/* ====================== A PROPOS ===================== */
+/* ===================================================== */
+ 
+.about-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+ 
+/* Carte principale */
+.about-card {
+    background: linear-gradient(145deg, #ffffff, #fff6eb);
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+}
+ 
+/* Titre principal */
+.about-title {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: var(--orange);
+}
+ 
+/* Sous-titres */
+.about-subtitle {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #444;
+}
+ 
+/* Texte */
+.about-text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #555;
+}
+ 
+/* Grille d'infos */
+.about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+ 
+/* Item individuel */
+.about-item {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+ 
+/* Label */
+.about-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+}
+ 
+/* Valeur */
+.about-value {
+    font-size: 15px;
+    font-weight: 500;
+    color: #333;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+ 
+/* Liens */
+.about-value a {
+    color: var(--orange);
+    text-decoration: none;
+    font-weight: 600;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    display: inline-block;
+    max-width: 100%;
+}
+ 
+.about-value a:hover {
+    text-decoration: underline;
+}

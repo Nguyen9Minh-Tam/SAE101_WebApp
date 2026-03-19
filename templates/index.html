@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ 
+    <title>ADM | {{ title }}</title>
+ 
+    <!-- Icône et style principal -->
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}" type="image/png">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+ 
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.2.6/css/responsive.dataTables.css">
+ 
+    <!-- Leaflet (cartes) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+</head>
+ 
+<body>
+ 
+    <!-- En-tête et navigation -->
+    {% include 'header.html' %}
+ 
+    <!-- ===================== FILTRES ===================== -->
+{% if not query_type == 'about' and not (query_type == 'top10' and view_type == 'histogramme') %}
+<div class="filter-card">
+    <form method="GET" action="/" class="filter-form">
+ 
+        {# ===================== PLAGE D'ANNÉES ===================== #}
+        {% if query_type != 'top10'
+            and query_type != 'about'
+            and not (query_type == 'europe' and view_type == 'dens_map')
+            and not (view_type == 'camembert')
+            and not (query_type == 'region' and view_type == 'graphpre')
+            and not (query_type == 'world' and view_type == 'graphpre')
+            and not (query_type == 'sousregion' and view_type == 'graphpre') %}
+           
+            <div class="filter-group">
+                <label for="year_min">Année minimale</label>
+                <input type="number" id="year_min" name="year_min"
+                       value="{{ year_min }}" min="1950" max="2023">
+            </div>
+ 
+            <div class="filter-group">
+                <label for="year_max">Année maximale</label>
+                <input type="number" id="year_max" name="year_max"
+                       value="{{ year_max }}" min="1950" max="2023">
+            </div>
+        {% endif %}
+ 
+        {# ===================== PRÉVISIONS ===================== #}
+        {% if (query_type == 'region' and view_type == 'graphpre')
+            or (query_type == 'world' and view_type == 'graphpre') 
+            or (query_type == 'sousregion' and view_type == 'graphpre') %}
+ 
+            <div class="filter-group">
+                <label for="year_min">Année minimale</label>
+                <input type="number" id="year_min" name="year_min"
+                       value="{{ year_min }}" min="1950" max="2100">
+            </div>
+ 
+            <div class="filter-group">
+                <label for="year_maxpre">Année maximale</label>
+                <input type="number" id="year_maxpre" name="year_maxpre"
+                       value="{{ year_maxpre }}" min="1950" max="2100">
+            </div>
+        {% endif %}
+ 
+        {# ===================== ANNÉE UNIQUE ===================== #}
+        {% if (query_type == 'top10' and view_type != 'graph')
+            or (query_type == 'europe' and view_type == 'dens_map')
+            or (view_type == 'camembert') %}
+ 
+            <div class="filter-group">
+                <label for="year">Choisir l'année</label>
+                <select name="year" id="year">
+                    {% if query_type == 'top10' %}
+                        <option value="Toutes"
+                                {% if selected_year == 'Toutes' %}selected{% endif %}>
+                            Toutes les années
+                        </option>
+                    {% endif %}
+ 
+                    {% for y in range(2023, 1949, -1) %}
+                        <option value="{{ y }}"
+                                {% if selected_year|string == y|string %}selected{% endif %}>
+                            {{ y }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endif %}
+ 
+        {# ===================== RÉGION ===================== #}
+        {% if query_type == 'region' and view_type != 'camembert' %}
+            <div class="filter-group">
+                <label for="region">Région</label>
+                <select name="region" id="region">
+                    <option value="Toutes">Toutes les régions</option>
+                    {% for r in all_regions %}
+                        <option value="{{ r }}" {% if r == selected_region %}selected{% endif %}>
+                            {{ r }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endif %}
+ 
+        {# ===================== SOUS-RÉGION ===================== #}
+        {% if query_type == 'sousregion' and view_type != 'camembert' %}
+            <div class="filter-group">
+                <label for="sousregion">Sous-région</label>
+                <select name="sousregion" id="sousregion">
+                    <option value="Toutes">Toutes les sous-régions</option>
+                    {% for sr in all_subregions %}
+                        <option value="{{ sr }}" {% if sr == selected_subregion %}selected{% endif %}>
+                            {{ sr }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endif %}
+ 
+        {# ===================== PAYS EUROPE ===================== #}
+        {% if query_type == 'europe' and view_type != 'dens_map' %}
+            <div class="filter-group">
+                <label for="country">Pays</label>
+                <select name="country" id="country">
+                    <option value="Tous">Tous les pays</option>
+                    {% for c in all_europe %}
+                        <option value="{{ c }}" {% if c == selected_country %}selected{% endif %}>
+                            {{ c }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endif %}
+ 
+        {# ===================== PAYS (AUTRES INDICATEURS) ===================== #}
+        {% if query_type in ['mortalite', 'variation', 'croissance', 'esperance'] %}
+            <div class="filter-group">
+                <label for="country">Pays</label>
+                <select name="country" id="country">
+                    <option value="Tous">Tous les pays</option>
+                    {% for c in all_countries %}
+                        <option value="{{ c }}" {% if c == selected_country %}selected{% endif %}>
+                            {{ c }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endif %}
+ 
+        {# ===================== PARAMÈTRES CACHÉS ===================== #}
+        <input type="hidden" name="query" value="{{ query_type }}">
+        <input type="hidden" name="view" value="{{ view_type }}">
+ 
+        {# ===================== ACTIONS ===================== #}
+        {% if not (query_type == 'top10' and view_type == 'graph')
+            and query_type != 'about' %}
+            <div class="filter-actions">
+                <button type="submit" class="btn-apply">Appliquer</button>
+                <button type="button" class="btn-reset"
+                        onclick="window.location.href='/?query={{ query_type }}&view={{ view_type }}'">
+                    Réinitialiser
+                </button>
+            </div>
+        {% endif %}
+ 
+    </form>
+</div>
+{% endif %}
+   
+    <!-- Zone des boutons d'export DataTables -->
+    <div class="download-bar"></div>
+ 
+    <!-- ===================== CONTENU ===================== -->
+ 
+    {% if view_type == 'table' %}
+ 
+        <!-- Tableau de données -->
+        <div class="table_style">
+            <table id="dataTable" class="display" width="100%">
+                <thead>
+                    <tr>
+                        {% for header in headers %}
+                            <th>{{ header }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if query_type == 'mortalite' %}
+                        {% for pays, mortalite, year in data %}
+                            <tr>
+                                <td>{{ pays }}</td>
+                                <td>{{ "{:,.0f}".format(mortalite).replace(',','') }}</td>
+                                <td>{{ year }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% elif query_type == 'variation' %}
+                            {% for pays, variation, year in data%}
+                                <tr>
+                                    <td>{{ pays }}</td>
+                                    <td>{{ "{:,.3f}".format(variation).replace(',','') }}</td>
+                                    <td>{{ year }}</td>
+                                </tr>
+                            {% endfor %}
+                    {% elif query_type == 'croissance' %}
+                            {% for pays, croissance, year in data%}
+                                <tr>
+                                    <td>{{ pays }}</td>
+                                    <td>{{ "{:,.2f}".format(croissance).replace(',','') }}</td>
+                                    <td>{{ year }}</td>
+                                </tr>
+                            {% endfor %}
+                    {% elif query_type == 'esperance' %}
+                        {% for pays, esperance, year in data %}
+                            <tr>
+                                <td>{{ pays }}</td>
+                                <td>{{ "{:,.0f}".format(esperance).replace(',','') }}</td>
+                                <td>{{ year }}</td>
+                            </tr>
+                        {% endfor %}
+ 
+                    {% elif query_type == 'world' %}
+                        {% for year, h, f, total in data %}
+                            <tr>
+                                <td>{{ year }}</td>
+                                <td>{{ "{:,.0f}".format(h).replace(',','') }}</td>
+                                <td>{{ "{:,.0f}".format(f).replace(',','') }}</td>
+                                <td>{{ "{:,.0f}".format(total).replace(',','') }}</td>
+                            </tr>
+                        {% endfor %}
+ 
+                    {% elif query_type == 'sousregion' %}
+                        {% for sr, year, pop in data %}
+                            <tr>
+                                <td>{{ sr }}</td>
+                                <td>{{ year }}</td>
+                                <td>{{ "{:,.0f}".format(pop).replace(',','') }}</td>
+                            </tr>
+                        {% endfor %}
+ 
+                    {% elif query_type == 'region' %}
+                        {% for r, year, pop in data %}
+                            <tr>
+                                <td>{{ r }}</td>
+                                <td>{{ year }}</td>
+                                <td>{{ "{:,.0f}".format(pop).replace(',','') }}</td>
+                            </tr>
+                        {% endfor %}
+ 
+                    {% elif query_type == 'top10' %}
+                        {% for year, c, sr, r, cont, pop in data %}
+                            <tr>
+                                <td>{{ year }}</td>
+                                <td>{{ c }}</td>
+                                <td>{{ sr }}</td>
+                                <td>{{ r }}</td>
+                                <td>{{ cont }}</td>
+                                <td>{{ "{:,.0f}".format(pop).replace(',','') }}</td>
+                            </tr>
+                        {% endfor %}
+ 
+                    {% elif query_type == 'europe' %}
+                        {% for year, c, pop, dens in data %}
+                            <tr>
+                                <td>{{ year }}</td>
+                                <td>{{ c }}</td>
+                                <td>{{ "{:,.0f}".format(pop).replace(',','') }}</td>
+                                <td>{{ "{:,.2f}".format(dens).replace('.',',') }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+ 
+                </tbody>
+            </table>
+        </div>
+ 
+    {% elif view_type in ['graph', 'camembert', 'graphpre', 'histogramme'] and plot_html %}
+ 
+        <!-- Graphiques Plotly -->
+        <div class="plot-container">
+            {{ plot_html | safe }}
+        </div>
+ 
+    {% elif view_type in ['pop_map', 'dens_map'] and plot_html %}
+ 
+        <!-- Cartes Leaflet -->
+        <div class="map-container">
+            {{ plot_html | safe }}
+        </div>
+ 
+    {% elif query_type == 'about' %}
+ 
+        <!-- Page À propos -->
+    <div class="about-container">
+ 
+        <div class="about-card">
+            <h2 class="about-title">Présentation du projet</h2>
+            <p class="about-text">
+                {{ data[0][1] }}
+            </p>
+        </div>
+ 
+        <div class="about-grid">
+ 
+            <div class="about-item">
+                <span class="about-label">Source des données</span>
+                <span class="about-value">{{ data[1][1] }}</span>
+            </div>
+ 
+            <div class="about-item">
+                <span class="about-label">Lien vers les données</span>
+                <span class="about-value">{{ data[2][1]|safe }}</span>
+            </div>
+ 
+            <div class="about-item">
+                <span class="about-label">Auteur(s)</span>
+                <span class="about-value">{{ data[3][1] }}</span>
+            </div>
+ 
+            <div class="about-item">
+                <span class="about-label">Institution</span>
+                <span class="about-value">{{ data[4][1] }}</span>
+            </div>
+ 
+            <div class="about-item">
+                <span class="about-label">Formation</span>
+                <span class="about-value">{{ data[5][1] }}</span>
+            </div>
+ 
+            <div class="about-item">
+                <span class="about-label">Année universitaire</span>
+                <span class="about-value">{{ data[6][1] }}</span>
+            </div>
+ 
+        </div>
+ 
+        <div class="about-card">
+            <h3 class="about-subtitle">Fonctionnalités</h3>
+            <p class="about-text">
+                {{ data[8][1] }}
+            </p>
+        </div>
+ 
+        <div class="about-card">
+            <h3 class="about-subtitle">Technologies utilisées</h3>
+            <p class="about-text">
+                {{ data[9][1]|safe }}
+            </p>
+        </div>
+ 
+    </div>
+ 
+    {% endif %}
+ 
+    <!-- ===================== SCRIPTS ===================== -->
+ 
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+ 
+    <!-- DataTables -->
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.2.6/js/dataTables.responsive.js"></script>
+ 
+    <!-- DataTables Buttons -->
+    <script src="https://cdn.datatables.net/buttons/2.2.3/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.html5.min.js"></script>
+ 
+    <!-- Initialisation DataTables -->
+    <script>
+        $(document).ready(function () {
+            $("#dataTable").DataTable({
+                language: {
+                    url: "https://cdn.datatables.net/plug-ins/1.11.5/i18n/fr-FR.json"
+                },
+                responsive: true,
+                paging: true,
+                pageLength: 25,
+                lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+                dom: "<'download-bar'B><'emplacement'fl>rtip",
+                buttons: [
+                    {
+                        extend: "csvHtml5",
+                        text: "Télécharger CSV (Actuelle)",
+                        className: "btn_csv", // pour ce css
+                        title: "{{ title }}",
+                        exportOptions: {
+                            modifier: { page: "current" }, // seulement les lignes visibles
+                            columns: ":visible"
+                        }
+                    },
+                    {
+                        extend: "excelHtml5",
+                        text: "Télécharger Excel (Actuelle)",
+                        className: "btn_excel", // pour ce css
+                        title: "{{ title }}",
+                        exportOptions: {
+                            modifier: { page: "current" },
+                            columns: ":visible"
+                        }
+ 
+                    },
+                    {
+                        extend: "csvHtml5",
+                        text: "Télécharger CSV (Tout)",
+                        className: "btn_csv",
+                        title: "{{ title }}_complet",
+                        exportOptions: {
+                            columns: ":visible"
+                        }
+                    },
+                    {
+                        extend: "excelHtml5",
+                        text: "Télécharger Excel (Tout)",
+                        className: "btn_excel",
+                        title: "{{ title }}_complet",
+                        exportOptions: {
+                            columns: ":visible"
+                        }
+                    }
+                ]
+            });
+        });
+    </script>
+ 
+</body>
+</html>

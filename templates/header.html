@@ -1,0 +1,99 @@
+<header class="main-header">
+ 
+    <!-- ===================== EN-TÊTE HAUT ===================== -->
+    <div class="header-top">
+        <img
+            src="{{ url_for('static', filename='images/favicon.png') }}"
+            alt="Logo monde avec flèche orange"
+            class="logo"
+        >
+ 
+        <h1 class="main-title">
+            Analyse démographique mondiale  
+            <span class="subtitle">| {{ title }}</span>
+        </h1>
+    </div>
+ 
+    <!-- ===================== NAVIGATION PRINCIPALE ===================== -->
+    <nav class="nav-cards">
+ 
+        <a href="/?query=world&view=table"
+           class="nav-card world {% if query_type == 'world' %}active{% endif %}">
+            Population mondiale
+        </a>
+ 
+        <a href="/?query=region&view=table"
+           class="nav-card region {% if query_type == 'region' %}active{% endif %}">
+            Population par région
+        </a>
+ 
+        <a href="/?query=sousregion&view=table"
+           class="nav-card subregion {% if query_type == 'sousregion' %}active{% endif %}">
+            Population par <div>sous-région</div>
+        </a>
+
+        <a href="/?query=esperance&view=table" 
+            class = "nav-card esperance {% if query_type == 'esperance' %}active{% endif %}">
+            Espérance de vie <div>par pays</div>
+        </a>
+
+        <a href="/?query=mortalite&view=table" 
+            class="nav-card mortalite {% if query_type == 'mortalite' %}active{% endif %}">
+            Mortalité par pays
+        </a>
+
+        <a href="/?query=variation&view=table"
+            class="nav-card variation {% if query_type == 'variation' %}active{% endif %}">
+            Variation démographique <div>par pays</div>
+        </a>
+
+        <a href="/?query=croissance&view=table" 
+            class= "nav-card croissance {% if query_type == 'croissance' %}active{% endif %}">
+            Taux de croissance <div>par pays</div>
+        </a>
+ 
+        <a href="/?query=top10&view=table"
+           class="nav-card top10 {% if query_type == 'top10' %}active{% endif %}">
+            Top 10 des pays
+        </a>
+ 
+        <a href="/?query=europe&view=table"
+           class="nav-card europe {% if query_type == 'europe' %}active{% endif %}">
+            Démographie européenne
+        </a>
+ 
+        <a href="/dashboard"
+           class="nav-card dashboard {% if request.path == '/dashboard' %}active{% endif %}">
+            Indicateurs clés
+        </a>
+ 
+        <a href="/?query=about&view=text"
+           class="nav-card about {% if query_type == 'about' %}active{% endif %}">
+            À propos
+        </a>
+ 
+    </nav>
+ 
+    <!-- ===================== SOUS-MENU (VUES) ===================== -->
+    {% if query_type in ['world', 'region', 'top10', 'europe', 'sousregion','mortalite','esperance'] %}
+        <div class="submenu">
+            <a href="/?query={{ query_type }}&view=table" {% if view_type == 'table' %}class="active"{% endif %}>Tableau</a>
+            {% if query_type in ['region','sousregion'] %}
+                <a href="/?query={{ query_type }}&view=camembert" {% if view_type == 'camembert' %}class="active"{% endif %}>Camembert</a>
+            {% endif %}
+            {% if query_type in ['world', 'region', 'sousregion'] %}
+                <a href="/?query={{ query_type }}&view=graph" {% if view_type == 'graph' %}class="active"{% endif %}>Graphe</a>
+            {% endif %}
+            {% if query_type in ['region', 'world', 'sousregion'] %}
+                <a href="/?query={{ query_type }}&view=graphpre" {% if view_type == 'graphpre' %}class="active"{% endif %}>Graphe prévision</a>
+            {% endif %}
+            {% if query_type in ['europe'] %}
+                <a href="/?query={{ query_type }}&view=dens_map" {% if view_type == 'dens_map' %}class="active"{% endif %}>Carte densité</a>
+            {% endif %}
+            {% if query_type in ['top10'] %}
+                <a href="/?query={{ query_type }}&view=histogramme" {% if view_type == 'histogramme' %}class="active"{% endif %}>Histogramme</a>
+            {% endif %}
+         </div>
+    {% endif %}
+ 
+</header>
